@@ -45,10 +45,53 @@ Full-stack web application for submitting and managing store ratings (1 to 5), w
 
 ## Setup & Running Locally
 
-### 1. Backend
+### 1. Environment Configuration (`.env`)
+
+Create `backend/.env` from the provided template:
+
+```bash
+# macOS / Linux
+cp backend/.env.example backend/.env
+```
+
+```powershell
+# Windows (PowerShell)
+Copy-Item backend\.env.example backend\.env
+```
+
+Then update `backend/.env` with your local MySQL and JWT settings:
+
+```env
+PORT=5000
+NODE_ENV=development
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=store_rating_db
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRES_IN=7d
+CORS_ORIGIN=http://localhost:5173
+```
+
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `PORT` | Port the Express API listens on | `5000` |
+| `NODE_ENV` | Runtime environment (`development` / `production`) | `development` |
+| `DB_HOST` | MySQL server host | `localhost` |
+| `DB_PORT` | MySQL server port | `3306` |
+| `DB_USER` | MySQL username (needs `CREATE DATABASE` / table privileges) | `root` |
+| `DB_PASSWORD` | MySQL user password (leave blank if root has no password) | *(empty)* |
+| `DB_NAME` | Target MySQL database name (created automatically on init) | `store_rating_db` |
+| `JWT_SECRET` | Secret key used to sign/verify JWT authentication tokens | — |
+| `JWT_EXPIRES_IN` | JWT expiration duration (e.g., `1d`, `7d`) | `7d` |
+| `CORS_ORIGIN` | Allowed frontend origin(s), comma-separated | `http://localhost:5173` |
+
+> **Frontend (`frontend/.env`, optional):** In local development, Vite automatically proxies `/api` requests to `http://localhost:5000`. If deploying the frontend separately from the backend, set `VITE_API_URL=https://your-backend-domain.com/api` in `frontend/.env`.
+
+### 2. Backend
 ```bash
 cd backend
-cp .env.example .env   # Configure DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, JWT_SECRET
 npm install
 npm run db:init        # Creates schema and seeds demo data
 npm run dev            # Runs on http://localhost:5000
@@ -56,7 +99,7 @@ npm run dev            # Runs on http://localhost:5000
 
 > Note: `npm run dev` / `npm start` also runs schema initialization & idempotent seeding on startup.
 
-### 2. Frontend
+### 3. Frontend
 ```bash
 cd frontend
 npm install
